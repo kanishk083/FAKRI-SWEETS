@@ -1,4 +1,4 @@
-/* Fakhri Sweets: rendering, WhatsApp ordering and motion. Content lives in data.js. */
+/* Fakhri Sweets: rendering, WhatsApp links and motion. Content lives in data.js. */
 (function () {
   'use strict';
   const F = window.FAKHRI;
@@ -14,17 +14,10 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
   const SIGN = '(Sent from fakhrisweets.com)';
-
-  const ALL = F.menu.concat(F.more);
-  const byId = Object.fromEntries(ALL.map(p => [p.id, p]));
-  const giftById = Object.fromEntries(F.gifts.map(g => [g.id, g]));
   const head = F.branches.find(b => b.head) || F.branches[0];
 
   /* ---------------- State ---------------- */
   let branch = initialBranch();
-  let cart = (store.get('fs-cart', []) || []).filter(l => l && byId[l.id] && l.qty > 0);
-  let mode = 'Pickup';
-  let occasion = '';
   let cat = 'all';
   let expanded = false;
   const LIMIT = 8;
@@ -43,45 +36,22 @@
   const phoneOf = (b = branch) => b.phone || head.phone;
   const shortName = b => (b.city === 'Dubai' && b.area ? b.area : b.city);
   const longName = b => (b.area ? `${b.area}, ${b.city}` : b.city);
-  const cur = () => branch.currency;
-  const units = p => F.units[p.unit] || F.units.kg;
-  const line = id => cart.find(l => l.id === id);
   // Google-hosted Stitch images accept a size suffix; ask for the size each slot needs.
   const sz = (u, w) => (u && /googleusercontent\.com/.test(u) && !/=[ws]\d+$/.test(u) ? `${u}=w${w}` : u);
   const waLink = (text, b = contact()) => `https://wa.me/${b.whatsapp}?text=${encodeURIComponent(text)}`;
+  const waText = {
+    general: b => `Hello Fakhri Sweets (${longName(b)}), `,
+    gift: b => `Hello Fakhri Sweets (${longName(b)}), I'd like to ask about gift boxes. Could you share the box sizes and prices?\n\n${SIGN}`,
+  };
 
   function fmtPhone(d) {
     if (!d) return '';
     if (/^91\d{10}$/.test(d)) return `+91 ${d.slice(2, 7)} ${d.slice(7)}`;
+    if (/^9714\d{7}$/.test(d)) return `+971 4 ${d.slice(4, 7)} ${d.slice(7)}`;
+    if (/^9716\d{7}$/.test(d)) return `+971 6 ${d.slice(4, 7)} ${d.slice(7)}`;
     if (/^971\d{9}$/.test(d)) return `+971 ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8)}`;
     if (/^965\d{8}$/.test(d)) return `+965 ${d.slice(3, 7)} ${d.slice(7)}`;
     return '+' + d;
-  }
-  function fmtNum(v) {
-    return cur() === 'INR' ? Math.round(v).toLocaleString('en-IN') : v.toLocaleString('en', { maximumFractionDigits: cur() === 'KWD' ? 3 : 2 });
-  }
-  const perUnit = { kg: '/ kg', cake: '/ kg', pc: '/ pc' };
-  function priceHTML(p, per = perUnit[p.unit] || '') {
-    const v = p.price && p.price[cur()];
-    if (v == null) return '<span class="price ask">Price on request</span>';
-    return `<span class="price">${esc(F.currency[cur()])}${fmtNum(v)}${per ? ` <small>${per}</small>` : ''}</span>`;
-  }
-  function factor(label) {
-    const m = /([\d.]+)\s*(kg|g|pcs?)/.exec(label || '');
-    if (!m) return 1;
-    const n = parseFloat(m[1]);
-    return m[2] === 'g' ? n / 1000 : n;
-  }
-  function estimate() {
-    if (!cart.length) return '';
-    let t = 0;
-    for (const l of cart) {
-      const p = byId[l.id];
-      const v = p.price && p.price[cur()];
-      if (v == null) return '';
-      t += v * factor(units(p)[l.w]) * l.qty;
-    }
-    return F.currency[cur()] + fmtNum(t);
   }
   function openWa(url) {
     const a = document.createElement('a');
@@ -141,45 +111,23 @@
     $$('.rail, .gallery', root).forEach(observe);
   }
 
-  /* ---------------- Product cards ---------------- */
-  function ctlHTML(id) {
-    const p = byId[id];
-    const l = line(id);
-    if (!l) return `<button class="add" type="button" data-add="${id}" aria-label="Add ${esc(p.name)} to your order">${ico('plus')}Add</button>`;
-    return `<span class="stepper" role="group" aria-label="${esc(p.name)} quantity"><button type="button" data-dec="${id}" aria-label="One less">${ico('minus')}</button><output>${l.qty}</output><button type="button" data-inc="${id}" aria-label="One more">${ico('plus')}</button></span>`;
-  }
-  function syncCtl(id) {
-    const l = line(id);
-    $$(`[data-ctl="${id}"]`).forEach(el => {
-      const st = el.querySelector('.stepper');
-      if (l && st) st.querySelector('output').textContent = l.qty;
-      else el.innerHTML = ctlHTML(id);
-    });
-  }
+  /* ---------------- Product cards (showcase only, no ordering) ---------------- */
+  const photoFirst = list => list.filter(p => p.img).concat(list.filter(p => !p.img));
   function cardHTML(p, cls) {
-    const badge = p.tag ? `<span class="badge${p.cat === 'malai' && p.tag !== 'Signature' ? ' alt' : ''}">${esc(p.tag)}</span>` : '';
-    return `<article class="pcard ${cls}" data-id="${p.id}">
-      <div class="ph"><img src="${esc(sz(p.img, 720))}" alt="${esc(p.name)}, Fakhri Sweets" width="600" height="500" loading="lazy" decoding="async">${badge}</div>
-      <h3>${esc(p.name)}</h3>
-      <p>${esc(p.desc)}</p>
-      <div class="buy"><span data-price="${p.id}">${priceHTML(p)}</span><div class="ctl" data-ctl="${p.id}">${ctlHTML(p.id)}</div></div>
-    </article>`;
+    const badge = p.tag ? `<span class="badge">${esc(p.tag)}</span>` : '';
+    const ph = p.img
+      ? `<div class="ph"><img src="${esc(sz(p.img, 720))}" alt="${esc(p.name)}, Fakhri Sweets" width="720" height="720" loading="lazy" decoding="async">${badge}</div>`
+      : `<div class="ph soon">${ico('star8', 'ico ico-fill')}<span>Photo coming soon</span>${badge}</div>`;
+    return `<article class="pcard ${cls}" data-id="${p.id}">${ph}<h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p></article>`;
   }
 
-  /* Signature rail */
+  /* Superstar rail */
   function renderRail() {
-    $('#sigRail').innerHTML = F.menu.filter(p => p.sig).map(p => cardHTML(p, 'rv-x')).join('');
+    $('#sigRail').innerHTML = photoFirst(F.menu.filter(p => p.sig)).map(p => cardHTML(p, 'rv-x')).join('');
   }
 
-  /* Menu grid: "All" interleaves categories so the first screen shows variety */
-  function ordered() {
-    if (cat !== 'all') return F.menu.filter(p => p.cat === cat);
-    const groups = F.categories.filter(c => c.id !== 'all').map(c => F.menu.filter(p => p.cat === c.id));
-    const out = [];
-    const max = Math.max(...groups.map(g => g.length));
-    for (let i = 0; i < max; i++) groups.forEach(g => { if (g[i]) out.push(g[i]); });
-    return out;
-  }
+  /* Menu grid: items with photos lead, so the first screen is all real photos */
+  const ordered = () => photoFirst(cat === 'all' ? F.menu : F.menu.filter(p => p.cat === cat));
   function renderGrid(animate) {
     const grid = $('#grid');
     const list = ordered();
@@ -223,26 +171,6 @@
     $$('#grid .item').forEach(el => el.classList.add('is-out'));
     setTimeout(() => renderGrid(true), reduce ? 0 : 200);
   }
-  function renderMore() {
-    $('#moreList').innerHTML = F.more.map(p =>
-      `<li><span>${esc(p.name)}</span><div class="ctl" data-ctl="${p.id}">${ctlHTML(p.id)}</div></li>`).join('');
-  }
-
-  /* ---------------- Gifts ---------------- */
-  function giftPrice(g) { return priceHTML(g, ''); }
-  function renderGifts() {
-    $('#occasions').innerHTML = F.occasions.map(o =>
-      `<button class="occ" type="button" data-occ="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('');
-    $('#giftGrid').innerHTML = F.gifts.map(g => `<article class="gift rv">
-      <div class="ph"><img src="${esc(sz(g.img, 960))}" alt="${esc(g.name)}" width="800" height="475" loading="lazy" decoding="async"><span class="badge">${esc(g.tag)}</span></div>
-      <div class="gift-body">
-        <div class="top"><h3>${esc(g.name)}</h3><span data-gprice="${g.id}">${giftPrice(g)}</span></div>
-        <p>${esc(g.desc)}</p>
-        <div class="contents">${g.contents.map(c => `<span>${esc(c)}</span>`).join('')}</div>
-        <button class="btn btn-primary btn-block" type="button" data-gift="${g.id}">${ico('wa')}Enquire on WhatsApp</button>
-      </div>
-    </article>`).join('');
-  }
 
   /* ---------------- Reviews ---------------- */
   function renderReviews() {
@@ -259,29 +187,47 @@
 
   /* ---------------- Branches ---------------- */
   const flag = { India: 'IN', UAE: 'AE', Kuwait: 'KW' };
+  const sinceText = b => (b.since ? `Since ${b.since}` : '[Year opened]');
+  function appsHTML(b) {
+    const live = (b.delivery || []).filter(d => d.url);
+    if (!live.length) return '';
+    return `<div class="apps"><span>Delivery via</span>${live.map(d =>
+      `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.app)}</a>`).join('')}</div>`;
+  }
+  function metaHTML(b) {
+    const wa = b.whatsapp && b.whatsapp !== b.phone
+      ? `<div><dt>WhatsApp</dt><dd><a href="${waLink(waText.general(b), b)}" target="_blank" rel="noopener">${esc(fmtPhone(b.whatsapp))}</a></dd></div>` : '';
+    return `<div><dt>Opening hours</dt><dd>${esc(b.hours)}</dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+${phoneOf(b)}">${esc(fmtPhone(phoneOf(b)))}</a></dd></div>${wa}`;
+  }
   function renderBranches() {
+    $('#hbArea').textContent = head.area ? `${head.area}, ${head.city}` : head.city;
+    $('#hbSince').textContent = sinceText(head);
     $('#hbAddr').textContent = head.address;
-    $('#hbHours').textContent = head.hours;
-    $('#hbPhone').textContent = fmtPhone(head.phone);
+    $('#hbMeta').innerHTML = metaHTML(head);
     $('#hbCall').href = 'tel:+' + head.phone;
-    $('#hbWa').href = waLink(`Hello Fakhri Sweets (${longName(head)}), `, head);
+    $('#hbWa').href = waLink(waText.general(head), head);
+    $('#hbApps').innerHTML = appsHTML(head);
     $('#hbMap').href = head.map;
     let q = '';
     try { q = new URL(head.map).searchParams.get('q') || ''; } catch (e) { /* keep empty */ }
     $('#hbFrame').src = `https://maps.google.com/maps?q=${encodeURIComponent(q || 'Fakhri Sweets ' + head.address)}&z=16&output=embed`;
 
-    $('#branchList').innerHTML = F.branches.filter(b => !b.head).map(b => `<div class="brow rv" data-b="${b.id}">
-      <div><h4>${esc(longName(b))}<small>${esc(b.country)}</small></h4><p>${esc(b.address)}</p></div>
+    $('#branchList').innerHTML = F.branches.filter(b => !b.head).map(b => `<article class="bcard rv" data-b="${b.id}">
+      <header><h4>${esc(longName(b))}<small>${esc(b.country)}</small></h4><span class="since">${esc(sinceText(b))}</span></header>
+      <address>${esc(b.address)}</address>
+      <dl class="meta">${metaHTML(b)}</dl>
       <div class="acts">
-        ${b.phone ? `<a class="round" href="tel:+${b.phone}" aria-label="Call ${esc(longName(b))}">${ico('phone')}</a>` : ''}
-        ${b.whatsapp ? `<a class="round" href="${waLink(`Hello Fakhri Sweets (${longName(b)}), `, b)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(longName(b))}">${ico('wa')}</a>` : ''}
-        <a class="round" href="${esc(b.map)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(longName(b))}">${ico('pin')}</a>
+        <a class="pill" href="tel:+${phoneOf(b)}">${ico('phone')}Call</a>
+        <a class="pill" href="${waLink(waText.general(b), contact(b))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a>
+        <a class="pill" href="${esc(b.map)}" target="_blank" rel="noopener">${ico('pin')}Directions</a>
       </div>
-    </div>`).join('');
+      ${appsHTML(b)}
+    </article>`).join('');
 
     $('#branchPick').innerHTML = F.branches.map(b => `<button type="button" data-pick="${b.id}" aria-pressed="false">
       <span class="flag">${flag[b.country] || ''}</span>
-      <span><b>${esc(longName(b))}</b><span>${b.head ? 'Head branch · ' : ''}${esc(b.country)} · prices in ${b.currency}</span></span>
+      <span><b>${esc(longName(b))}</b><span>${b.head ? 'Head branch · ' : ''}${esc(b.country)}</span></span>
       <span class="tick">${ico('check')}</span>
     </button>`).join('');
 
@@ -294,113 +240,20 @@
     branch = F.branches.find(b => b.id === id) || head;
     store.set('fs-branch', branch.id);
     applyBranch();
-    toast(`Ordering from ${longName(branch)}`);
+    toast(`Nearest branch: ${longName(branch)}`);
   }
   function applyBranch() {
     $$('[data-branch-short]').forEach(e => { e.textContent = shortName(branch); });
-    $$('[data-branch-long]').forEach(e => { e.textContent = longName(branch); });
-    $$('[data-wa="general"]').forEach(a => {
-      a.href = waLink(`Hello Fakhri Sweets (${longName(branch)}), I'd like to place an order.`);
+    $$('[data-wa]').forEach(a => {
+      a.href = waLink(waText[a.dataset.wa](branch));
       a.target = '_blank';
       a.rel = 'noopener';
     });
     $('#dockCall').href = 'tel:+' + phoneOf();
     $('#dockMap').href = branch.map;
     $$('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === branch.id));
-    $$('.brow').forEach(r => r.classList.toggle('current', r.dataset.b === branch.id));
+    $$('.bcard').forEach(r => r.classList.toggle('current', r.dataset.b === branch.id));
     $('#cBranch').value = branch.id;
-    $$('[data-price]').forEach(el => { el.innerHTML = priceHTML(byId[el.dataset.price]); });
-    $$('[data-gprice]').forEach(el => { el.innerHTML = giftPrice(giftById[el.dataset.gprice]); });
-    renderCart(false);
-  }
-
-  /* ---------------- Cart ---------------- */
-  function save() { store.set('fs-cart', cart); }
-  function add(id) {
-    const p = byId[id];
-    let l = line(id);
-    if (l) l.qty++;
-    else {
-      l = { id, w: p.unit === 'pc' ? 0 : 1, qty: 1 };
-      cart.push(l);
-      toast(`Added ${p.name}`);
-    }
-    save(); syncCtl(id); renderCart(true);
-  }
-  function dec(id) {
-    const l = line(id);
-    if (!l) return;
-    l.qty--;
-    if (l.qty <= 0) cart = cart.filter(x => x !== l);
-    save(); syncCtl(id); renderCart(true);
-  }
-  function lineHTML(l) {
-    const p = byId[l.id];
-    return `<div class="line" data-line="${p.id}">
-      <div class="thumb">${p.img ? `<img src="${esc(sz(p.img, 160))}" alt="" loading="lazy" decoding="async">` : ico('star8', 'ico ico-fill')}</div>
-      <div><h4>${esc(p.name)}</h4><div class="wsel" role="group" aria-label="${esc(p.name)} weight">${units(p).map((u, i) =>
-        `<button type="button" data-w="${i}" aria-pressed="${i === l.w}">${esc(u)}</button>`).join('')}</div></div>
-      <span class="stepper" role="group" aria-label="${esc(p.name)} quantity"><button type="button" data-dec="${p.id}" aria-label="One less">${ico('minus')}</button><output>${l.qty}</output><button type="button" data-inc="${p.id}" aria-label="One more">${ico('plus')}</button></span>
-    </div>`;
-  }
-  function renderCart(bump) {
-    const n = cart.reduce((s, l) => s + l.qty, 0);
-    const est = estimate();
-    $('#cartbar').classList.toggle('show', n > 0);
-    document.body.classList.toggle('has-cart', n > 0);
-    const count = $('#cartCount');
-    count.textContent = n;
-    if (bump && !reduce) { count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); }
-    $('#cartTitle').textContent = n === 1 ? '1 item in your order' : `${n} items in your order`;
-    $('#cartSub').textContent = (est ? `About ${est} · ` : '') + cart.map(l => byId[l.id].name).join(', ');
-
-    const box = $('#cartLines');
-    const ids = cart.map(l => l.id).join('|');
-    if (!cart.length) {
-      box.dataset.ids = '';
-      box.innerHTML = `<div class="empty">${ico('bag')}<p>Your order is empty.</p><button class="btn btn-ghost" type="button" data-go="#menu">Browse the menu</button></div>`;
-    } else if (box.dataset.ids === ids) { // update in place so focus and scroll stay put
-      cart.forEach(l => {
-        const row = box.querySelector(`[data-line="${l.id}"]`);
-        row.querySelector('output').textContent = l.qty;
-        $$('.wsel button', row).forEach((b, i) => b.setAttribute('aria-pressed', i === l.w));
-      });
-    } else {
-      box.dataset.ids = ids;
-      box.innerHTML = cart.map(lineHTML).join('');
-    }
-    const estEl = $('#cartEst');
-    estEl.hidden = !est;
-    if (est) estEl.innerHTML = `Estimated total <b>${esc(est)}</b><span>The branch confirms the final price.</span>`;
-    $('#cartForm').hidden = !cart.length;
-    $('#sendOrder').disabled = !cart.length;
-    $('#sendOrder').style.opacity = cart.length ? '' : '.5';
-  }
-  function sendOrder() {
-    if (!cart.length) return;
-    const name = $('#oName').value.trim();
-    const addr = $('#oAddr').value.trim();
-    const when = $('#oWhen').value.trim();
-    const note = $('#oNote').value.trim();
-    if (!name) return invalid($('#oName'), 'Add your name for the order');
-    if (mode === 'Delivery' && !addr) return invalid($('#oAddr'), 'Add your delivery area');
-    store.set('fs-name', name);
-    const est = estimate();
-    const msg = [
-      `Hello Fakhri Sweets (${longName(branch)}), I'd like to order:`,
-      '',
-      ...cart.map(l => { const p = byId[l.id]; return `• ${p.name}: ${units(p)[l.w]} × ${l.qty}`; }),
-      '',
-      ...(est ? [`Estimated total: ${est}`, ''] : []),
-      `Name: ${name}`,
-      `${mode === 'Delivery' ? 'Delivery to' : 'Pickup from the branch'}${mode === 'Delivery' ? `: ${addr}` : ''}`,
-      ...(when ? [`When: ${when}`] : []),
-      ...(note ? [`Note: ${note}`] : []),
-      '',
-      SIGN,
-    ].join('\n');
-    openWa(waLink(msg));
-    toast('Opening WhatsApp…');
   }
 
   /* ---------------- Panels (sheets + drawer) ---------------- */
@@ -469,35 +322,9 @@
     const d = t.dataset;
     if (d.open) { e.preventDefault(); openPanel(d.open); return; }
     if ('close' in d) { closePanel(); return; }
-    if (d.go) { closePanel(true); const target = $(d.go); if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
-    if (d.add) { add(d.add); return; }
-    if (d.inc) { add(d.inc); return; }
-    if (d.dec) { dec(d.dec); return; }
-    if (d.w != null && t.closest('[data-line]')) {
-      const l = line(t.closest('[data-line]').dataset.line);
-      if (l) { l.w = +d.w; save(); renderCart(false); }
-      return;
-    }
     if (d.pick) { setBranch(d.pick); setTimeout(() => closePanel(), 260); return; }
     if (d.cat) { setCat(d.cat); return; }
-    if (d.occ) {
-      occasion = occasion === d.occ ? '' : d.occ;
-      $$('.occ').forEach(o => o.setAttribute('aria-pressed', o.dataset.occ === occasion));
-      return;
-    }
-    if (d.gift) {
-      const g = giftById[d.gift];
-      openWa(waLink(`Hello Fakhri Sweets (${longName(branch)}), I'd like to ask about the ${g.name.replace(/^the /i, '')}${occasion ? ` for ${occasion}` : ''}. Could you share the box sizes and prices?\n\n${SIGN}`));
-      return;
-    }
-    if (d.mode) {
-      mode = d.mode;
-      $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-      $('#addrField').hidden = mode !== 'Delivery';
-      return;
-    }
     if (t.id === 'showMore') { expandGrid(); return; }
-    if (t.id === 'sendOrder') { sendOrder(); return; }
     if (t.closest('.drawer nav')) closePanel(true); // let the anchor scroll after the drawer closes
   });
 
@@ -600,27 +427,21 @@
   /* ---------------- Init ---------------- */
   // Images from the Stitch design (hosted by Google). Swap for the client's own photos in stitch-images.js.
   $$('[data-stitch]').forEach(img => { if (S[img.dataset.stitch]) img.src = sz(S[img.dataset.stitch], 1200); });
-  $$('[data-stitch-bg]').forEach(el => { if (S[el.dataset.stitchBg]) el.style.backgroundImage = `url("${sz(S[el.dataset.stitchBg], 1000)}")`; });
   // Any photo that fails to load falls back to a jaali panel instead of a broken image.
   document.addEventListener('error', e => {
     const img = e.target;
     if (!img || img.tagName !== 'IMG') return;
     if (img.closest('.hero-art') && !img.dataset.fb) { img.dataset.fb = '1'; img.src = 'assets/img/h-counter.jpg'; return; }
-    const box = img.closest('.ph, .thumb, .arch');
+    const box = img.closest('.ph, .arch, .gph');
     if (box) box.classList.add('noimg');
   }, true);
 
-  $('#cartLines').insertAdjacentHTML('afterend', '<p class="est" id="cartEst" hidden></p>');
-  const savedName = store.get('fs-name', '');
-  if (savedName) $('#oName').value = savedName;
   const today = new Date();
   $('#cDate').min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   renderRail();
   renderChips();
   renderGrid(false);
-  renderMore();
-  renderGifts();
   renderReviews();
   renderBranches();
   applyBranch();
