@@ -396,8 +396,41 @@
     }
     timeline();
     parallax();
+    pinScroll();
     ticking = false;
   }
+
+  /* Pinned rails: while the block is pinned, scrolling down slides its rail sideways.
+     Only where the rail overflows (phones, tablets) and the block fits the screen. */
+  const pins = $$('[data-pin]').map(el => ({ el, stage: $('.pin-stage', el), track: $('.rail, .gallery', el), dist: 0 }));
+  function measurePins() {
+    const room = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 0);
+    pins.forEach(p => {
+      const kids = [...p.stage.children].filter(k => k.offsetHeight);
+      const h = kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top : 0;
+      // From layout, not scrollWidth: the cards' entrance transforms would skew scrollWidth.
+      const items = p.track.children, cs = getComputedStyle(p.track);
+      const first = items[0], last = items[items.length - 1];
+      const dist = last ? last.offsetLeft + last.offsetWidth - first.offsetLeft
+        + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) - p.track.clientWidth : 0;
+      p.dist = !reduce && dist > 2 && h < room - 32 ? dist : 0;
+      p.el.classList.toggle('pinning', p.dist > 0);
+      if (!p.dist) { p.el.style.removeProperty('--pin'); return; }
+      p.el.style.setProperty('--pin', p.dist + 'px');
+      $$('img[loading="lazy"]', p.track).forEach(i => { i.loading = 'eager'; });
+    });
+  }
+  function pinScroll() {
+    pins.forEach(p => {
+      if (!p.dist) return;
+      const k = Math.max(0, Math.min(1, -p.el.getBoundingClientRect().top / p.dist));
+      p.track.scrollLeft = Math.round(k * p.dist);
+    });
+  }
+  // Re-measure on width changes only: phones fire resize when the address bar slides,
+  // and re-pinning then would make the page jump.
+  let pinW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== pinW) { pinW = innerWidth; measurePins(); pinScroll(); } });
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
   function railProgress(rail, bar) {
@@ -465,6 +498,7 @@
   }, 3800);
 
   railProgress($('#sigRail'), $('#sigProg'));
+  measurePins();
   observeAll();
   onScroll();
 

@@ -190,7 +190,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .sec { padding: 64px 0; position: relative; }
 .sec-head { margin-bottom: 26px; }
 .sec-head.row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.panel { background: var(--blush); border-radius: 14px; padding: 26px 20px; position: relative; overflow: hidden; }
+.panel { background: var(--blush); border-radius: 14px; padding: 26px 20px; position: relative; overflow: hidden; overflow: clip; /* clip, not hidden: keeps the pinned gallery sticky */ }
 .panel.jaali::before { content: ''; position: absolute; inset: 0; background: var(--jaali); background-size: 56px; opacity: .55; pointer-events: none; }
 .panel > * { position: relative; }
 
@@ -621,6 +621,21 @@ body { padding-bottom: 0; }
   #sigRail > .pcard:first-child { grid-column: span 2; }
   #sigRail > .pcard:first-child .ph { aspect-ratio: 8.3 / 3.3; }
 }
+
+/* =========================================================
+   Pinned rails (phones and tablets): the block holds still while
+   scrolling down moves the rail sideways. app.js adds .pinning and
+   --pin (the rail's sideways distance) only when the rail overflows.
+   ========================================================= */
+[data-pin].pinning { height: calc(100vh + var(--pin)); height: calc(100svh + var(--pin)); padding-block: 0 !important; /* beats inline padding-top */ }
+[data-pin].pinning > .pin-stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding-bottom: var(--dock-h);
+}
+.pinning .rail, .pinning .gallery { overflow-x: hidden; scroll-snap-type: none; }
+.pinning .gallery { margin-top: 0; }
+.pinning .swipe-hint { display: none; }
 
 /* =========================================================
    Reduced motion
