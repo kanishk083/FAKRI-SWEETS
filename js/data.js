@@ -28,7 +28,7 @@
         delivery: [{ app: 'Zomato', url: '' }, { app: 'Swiggy', url: '' }],
       },
       {
-        id: 'indore', city: 'Indore', area: '', country: 'India', since: '2007',
+        id: 'indore', city: 'Indore', area: '', country: 'India', since: '2006',
         address: 'G-4, Qutbi Apartment, 232 Khatiwala Tank, Saifee Nagar, Indore 452014',
         hours: '[Opening hours]', phone: '917312463907', whatsapp: '918169059399',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Saifee+Nagar+Indore',
@@ -42,7 +42,7 @@
         delivery: [{ app: 'Talabat', url: '' }, { app: 'Deliveroo', url: '' }, { app: 'Careem', url: '' }, { app: 'Noon Food', url: '' }],
       },
       {
-        id: 'qusais', city: 'Dubai', area: 'Qusais', country: 'UAE', since: '',
+        id: 'qusais', city: 'Dubai', area: 'Qusais', country: 'UAE', since: '2008',
         address: 'Shop No. 3, Al Qusais, Al Nahda 2, P.O. Box 45697, Dubai, U.A.E.',
         hours: '[Opening hours]', phone: '97142521911', whatsapp: '971567953132',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Al+Nahda+2+Al+Qusais+Dubai',
@@ -50,14 +50,14 @@
       },
       {
         // WhatsApp: client gave one UAE mobile (the Dubai one); confirm Sharjah uses it too.
-        id: 'sharjah', city: 'Sharjah', area: 'Rolla', country: 'UAE', since: '',
+        id: 'sharjah', city: 'Sharjah', area: 'Rolla', country: 'UAE', since: '2004',
         address: 'Shop No. 2, Al Shuwaiheen Area, Rolla, P.O. Box 20081, Sharjah, U.A.E.',
         hours: '[Opening hours]', phone: '97165507989', whatsapp: '971567953132',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Rolla+Sharjah',
         delivery: [{ app: 'Talabat', url: '' }, { app: 'Deliveroo', url: '' }, { app: 'Careem', url: '' }, { app: 'Noon Food', url: '' }],
       },
       {
-        id: 'kuwait', city: 'Kuwait', area: 'Salmiyah', country: 'Kuwait', since: '2006',
+        id: 'kuwait', city: 'Kuwait', area: 'Salmiyah', country: 'Kuwait', since: '2005',
         address: 'Building No. 11, Sakif Street, Kitaa 10, Sarah Yusuf Al-Badar, Salmiyah, Kuwait',
         hours: '[Opening hours]', phone: '96525617251', whatsapp: '96594945073',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Salmiyah+Kuwait',

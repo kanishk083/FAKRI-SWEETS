@@ -456,6 +456,7 @@
   $$('.sheet').forEach(swipeToClose);
 
   $('#fIg').href = $('#fLogoIg').href = F.brand.instagram;
+  $$('[data-ig]').forEach(a => { a.href = F.brand.instagram; });
   $$('.ig-handle').forEach(el => { el.textContent = '@' + F.brand.instagram.split('/').filter(Boolean).pop(); });
   $('#fFb').href = F.brand.facebook;
   $('#yr').textContent = today.getFullYear();
