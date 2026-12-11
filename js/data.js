@@ -21,10 +21,10 @@
     branches: [
       {
         id: 'mumbai', city: 'Mumbai', area: '', country: 'India', head: true, since: '1947',
-        address: 'SBUT, Transit B Block, 1st Floor, Shop No. 46, Bhendi Bazaar, Mumbai 400003',
+        address: 'SBUT, Transit B Block, 1st Floor, Shop No. 46, Mumbai 400003',
         hours: '[Opening hours]',
         phone: '919322139307', whatsapp: '919322139307',
-        map: 'https://maps.google.com/?q=Fakhri+Sweets+Bhendi+Bazaar+Mumbai+400003',
+        map: 'https://maps.google.com/?q=Fakhri+Sweets+SBUT+Mumbai+400003',
         delivery: [{ app: 'Zomato', url: '' }, { app: 'Swiggy', url: '' }],
       },
       {

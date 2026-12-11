@@ -410,11 +410,15 @@
     });
   }
   function slideScroll() {
-    const vh = innerHeight;
+    // Visible screen: the header hides while scrolling down, the dock covers the bottom.
+    const room = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 0);
     slides.forEach(t => {
       if (!t.dist) return;
-      // 0 while the strip's top is below 85% of the screen, 1 once it reaches 20%.
-      const k = Math.max(0, Math.min(1, (vh * 0.85 - t.el.getBoundingClientRect().top) / (vh * 0.65)));
+      const r = t.el.getBoundingClientRect();
+      // Starts once the strip sits in the middle of the screen (equal space above and
+      // below), and finishes as its top reaches the top of the screen.
+      const start = Math.max(1, (room - r.height) / 2);
+      const k = Math.max(0, Math.min(1, (start - r.top) / start));
       t.el.scrollLeft = Math.round(k * t.dist);
     });
   }
@@ -483,7 +487,8 @@
   applyBranch();
   $$('.sheet').forEach(swipeToClose);
 
-  $('#fIg').href = F.brand.instagram;
+  $('#fIg').href = $('#fLogoIg').href = F.brand.instagram;
+  $$('.ig-handle').forEach(el => { el.textContent = '@' + F.brand.instagram.split('/').filter(Boolean).pop(); });
   $('#fFb').href = F.brand.facebook;
   $('#yr').textContent = today.getFullYear();
 
