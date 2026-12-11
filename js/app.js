@@ -390,41 +390,9 @@
     }
     timeline();
     parallax();
-    slideScroll();
     ticking = false;
   }
 
-  /* Founder photos (phones, tablets): scrolling down slides the strip sideways while it
-     crosses the screen. Nothing is pinned, so the page gets no extra empty height. */
-  const slides = reduce ? [] : $$('[data-slide]').map(el => ({ el, dist: 0 }));
-  function measureSlides() {
-    slides.forEach(t => {
-      // From layout, not scrollWidth: the photos' entrance transforms would skew scrollWidth.
-      const items = t.el.children, cs = getComputedStyle(t.el);
-      const first = items[0], last = items[items.length - 1];
-      const d = last ? last.offsetLeft + last.offsetWidth - first.offsetLeft
-        + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) - t.el.clientWidth : 0;
-      t.dist = d > 2 ? d : 0;
-      t.el.classList.toggle('sliding', t.dist > 0);
-      if (t.dist) $$('img[loading="lazy"]', t.el).forEach(i => { i.loading = 'eager'; });
-    });
-  }
-  function slideScroll() {
-    // Visible screen: the header hides while scrolling down, the dock covers the bottom.
-    const room = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 0);
-    slides.forEach(t => {
-      if (!t.dist) return;
-      const r = t.el.getBoundingClientRect();
-      // Starts once the strip sits in the middle of the screen (equal space above and
-      // below), and finishes as its top reaches the top of the screen.
-      const start = Math.max(1, (room - r.height) / 2);
-      const k = Math.max(0, Math.min(1, (start - r.top) / start));
-      t.el.scrollLeft = Math.round(k * t.dist);
-    });
-  }
-  // Re-measure on width changes only: phones fire resize when the address bar slides.
-  let slideW = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== slideW) { slideW = innerWidth; measureSlides(); slideScroll(); } });
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
   function railProgress(rail, bar) {
@@ -507,7 +475,6 @@
 
   shimmer();
   railProgress($('#sigRail'), $('#sigProg'));
-  measureSlides();
   observeAll();
   onScroll();
 

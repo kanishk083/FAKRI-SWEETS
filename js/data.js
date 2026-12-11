@@ -12,7 +12,7 @@
     brand: {
       name: 'Fakhri Sweets',
       founded: 1947,
-      instagram: 'https://instagram.com/fakhrisweets',
+      instagram: 'https://www.instagram.com/fakhrisfb/',
       facebook: 'https://facebook.com/fakhrisweet',
       googleRating: null, // e.g. 4.4
       googleReviewCount: null, // e.g. 1200
