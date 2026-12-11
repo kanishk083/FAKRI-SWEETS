@@ -28,14 +28,14 @@
         delivery: [{ app: 'Zomato', url: '' }, { app: 'Swiggy', url: '' }],
       },
       {
-        id: 'indore', city: 'Indore', area: '', country: 'India', since: '',
+        id: 'indore', city: 'Indore', area: '', country: 'India', since: '2007',
         address: 'G-4, Qutbi Apartment, 232 Khatiwala Tank, Saifee Nagar, Indore 452014',
         hours: '[Opening hours]', phone: '917312463907', whatsapp: '918169059399',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Saifee+Nagar+Indore',
         delivery: [{ app: 'Zomato', url: '' }, { app: 'Swiggy', url: '' }],
       },
       {
-        id: 'deira', city: 'Dubai', area: 'Deira', country: 'UAE', since: '',
+        id: 'deira', city: 'Dubai', area: 'Deira', country: 'UAE', since: '2001',
         address: 'Shop No. 8, Ayal Nasser Road, Deira, P.O. Box 45697, Dubai, U.A.E.',
         hours: '[Opening hours]', phone: '97142712830', whatsapp: '971567953132',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Ayal+Nasser+Road+Deira+Dubai',
@@ -57,7 +57,7 @@
         delivery: [{ app: 'Talabat', url: '' }, { app: 'Deliveroo', url: '' }, { app: 'Careem', url: '' }, { app: 'Noon Food', url: '' }],
       },
       {
-        id: 'kuwait', city: 'Kuwait', area: 'Salmiyah', country: 'Kuwait', since: '',
+        id: 'kuwait', city: 'Kuwait', area: 'Salmiyah', country: 'Kuwait', since: '2006',
         address: 'Building No. 11, Sakif Street, Kitaa 10, Sarah Yusuf Al-Badar, Salmiyah, Kuwait',
         hours: '[Opening hours]', phone: '96525617251', whatsapp: '96594945073',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Salmiyah+Kuwait',
@@ -73,7 +73,7 @@
     ],
 
     /* The client's list (Dec 2026). sig: shows in "The Sweets Collection".
-       Photo matches still to be confirmed by the client: Bundi Laddu, Pista Pak, Kesar Peda. */
+       Photo matches still to be confirmed by the client: Bundi Laddu, Pista Pak, Kesar Peda, Aflatoon. */
     menu: [
       { id: 'malai-mango', name: 'Malai Mango', cat: 'sweets', sig: true, tag: 'Seasonal', img: 'assets/img/m-mango-malai.jpg', desc: 'Malai and ripe mango, back every mango season.' },
       { id: 'malai-blackcurrant', name: 'Malai Blackcurrant', cat: 'sweets', sig: true, img: 'assets/img/m-malai-blackcurrant.jpg', desc: 'Malai with a tart blackcurrant swirl.' },
@@ -87,20 +87,30 @@
       { id: 'bundi-laddu', name: 'Bundi Laddu', cat: 'sweets', img: 'assets/img/m-bundi-laddu.jpg', desc: 'Bundi pearls pressed into laddus.' },
       { id: 'rasgulla', name: 'Rasgulla', cat: 'sweets', img: 'assets/img/m-rasgulla.jpg', desc: 'Spongy chhena balls in light syrup.' },
       { id: 'ras-malai', name: 'Ras Malai', cat: 'sweets', sig: true, img: '', desc: 'Soft chhena discs soaked in sweetened milk.' },
-      { id: 'aflatoon', name: 'Aflatoon', cat: 'sweets', img: '', desc: 'The old Mumbai favourite, rich with ghee and nuts.' },
+      { id: 'aflatoon', name: 'Aflatoon', cat: 'sweets', img: 'assets/img/m-aflatoon.jpg', desc: 'The old Mumbai favourite, rich with ghee and nuts.' },
       { id: 'pista-pak', name: 'Pista Pak', cat: 'sweets', img: 'assets/img/m-pista-pak.jpg', desc: 'A rich pak made with pistachios.' },
       { id: 'badam-pak', name: 'Badam Pak', cat: 'sweets', img: '', desc: 'A rich pak made with almonds.' },
       { id: 'kesar-peda', name: 'Kesar Peda', cat: 'sweets', img: 'assets/img/m-kesar-peda.jpg', desc: 'Milk peda with saffron.' },
       { id: 'dryfruit-roll', name: 'Dry Fruit Roll', cat: 'sweets', img: '', desc: 'Chopped dry fruits, rolled and sliced.' },
       { id: 'malai-khaja', name: 'Malai Khaja', cat: 'sweets', sig: true, tag: 'Signature', img: '', desc: 'Our most loved speciality: crisp layers filled with malai.' },
 
-      { id: 'mumbai-mix', name: 'Mumbai Mix', cat: 'farsan', img: '', desc: 'Our Mumbai-style namkeen mix.' },
+      { id: 'mumbai-mix', name: 'Mumbai Mix', cat: 'farsan', img: '', desc: 'Our Mumbai special mix chevda.' },
       { id: 'dubai-mix', name: 'Dubai Mix', cat: 'farsan', img: '', desc: 'Our Dubai-style namkeen mix.' },
       { id: 'khari-puri', name: 'Khari Puri', cat: 'farsan', img: '', desc: 'Crisp, salted puris.' },
+      { id: 'cornflakes-chevda', name: 'Cornflakes Chevda', cat: 'farsan', img: 'assets/img/f-masala-chivda.jpg', desc: 'Crunchy cornflakes chevda with curry leaves.' },
 
-      { id: 'khari', name: 'Khari', cat: 'bakery', img: '', desc: 'Flaky, buttery puff pastry.' },
+      { id: 'khari', name: 'Khari', cat: 'bakery', img: 'assets/img/b-butter-khari.jpg', desc: 'Flaky, buttery puff pastry.' },
       { id: 'varkhi', name: 'Varkhi', cat: 'bakery', img: '', desc: 'Thin, flaky layers.' },
       { id: 'oats-cookie', name: 'Oats Cookie', cat: 'bakery', img: 'assets/img/b-oats-cookies.jpg', desc: 'Wholesome oats, baked crisp.' },
+    ],
+
+    /* Everything else the client lists (text only, under the menu). Spellings to confirm. */
+    more: [
+      { label: 'Sweets', items: ['Malai Kesar Badam', 'Malai Blueberry', 'Malai Ghota', 'Salam Pak', 'Mango Barfi', 'Kaju Pak', 'Kesar Pista Pak', 'Anjeer Barfi', 'Sutarfeni'] },
+      { label: 'Farsan', items: ['Ratlami Sev', 'Lasan Sev', 'Poha Chevda', 'Thepla Puri', 'Gathiya', 'Bhavnagari', 'Shakkar Para'] },
+      { label: 'Bakery', items: ['Wheat Khari', 'Rusks', 'Special Kaju Toast', 'French Butter Roll', 'Nankhatai', 'Shrewsbury Cookies', 'Almond Cookies', 'Royal Kaju Cookies', 'Bombay Bread', 'Brun Bread', 'Naan', 'Cakes', 'Pastries'] },
+      { label: 'Desserts', items: ['Falooda', 'Milkshakes', 'Lassi', 'Brownies', 'Soufflé', 'Cheesecakes'] },
+      { label: 'Snacks', items: ['Indian Chaat', 'Punjabi Samosa', 'Potato Wada', 'Cheese Rolls', 'Sandwiches', 'Cutlets', 'Shahi Rolls'] },
     ],
 
     /* Real quotes from the old site / public reviews. Add names only with permission. */

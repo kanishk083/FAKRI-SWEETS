@@ -124,6 +124,7 @@
   /* Superstar rail */
   function renderRail() {
     $('#sigRail').innerHTML = photoFirst(F.menu.filter(p => p.sig)).map(p => cardHTML(p, 'rv-x')).join('');
+    shimmer($('#sigRail'));
   }
 
   /* Menu grid: items with photos lead, so the first screen is all real photos */
@@ -135,6 +136,7 @@
     grid.innerHTML = shown.map(p => cardHTML(p, 'item ' + (animate ? 'is-in' : 'rv'))).join('');
     if (animate) $$('.item', grid).forEach((el, i) => el.style.setProperty('--d', (Math.min(i, 10) * 0.045).toFixed(3) + 's'));
     else $$('.rv', grid).forEach(observe);
+    shimmer(grid);
     const btn = $('#showMore');
     btn.hidden = !(cat === 'all' && !expanded && list.length > LIMIT);
     btn.firstChild.textContent = `Show the full menu (${list.length}) `;
@@ -145,6 +147,11 @@
     $('#grid').insertAdjacentHTML('beforeend', rest.map(p => cardHTML(p, 'item is-in')).join(''));
     $$('#grid .item.is-in').slice(-rest.length).forEach((el, i) => el.style.setProperty('--d', (Math.min(i, 10) * 0.045).toFixed(3) + 's'));
     $('#showMore').hidden = true;
+    shimmer($('#grid'));
+  }
+  function renderMore() {
+    $('#moreList').innerHTML = (F.more || []).map(g =>
+      `<div><h4>${esc(g.label)}</h4><p>${g.items.map(esc).join(' · ')}</p></div>`).join('');
   }
   function renderChips() {
     $('#chips').insertAdjacentHTML('beforeend', F.categories.map(c =>
@@ -194,36 +201,23 @@
     return `<div class="apps"><span>Delivery via</span>${live.map(d =>
       `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.app)}</a>`).join('')}</div>`;
   }
-  function metaHTML(b) {
-    const wa = b.whatsapp && b.whatsapp !== b.phone
-      ? `<div><dt>WhatsApp</dt><dd><a href="${waLink(waText.general(b), b)}" target="_blank" rel="noopener">${esc(fmtPhone(b.whatsapp))}</a></dd></div>` : '';
-    return `<div><dt>Opening hours</dt><dd>${esc(b.hours)}</dd></div>
-      <div><dt>Phone</dt><dd><a href="tel:+${phoneOf(b)}">${esc(fmtPhone(phoneOf(b)))}</a></dd></div>${wa}`;
-  }
-  function renderBranches() {
-    $('#hbArea').textContent = head.area ? `${head.area}, ${head.city}` : head.city;
-    $('#hbSince').textContent = sinceText(head);
-    $('#hbAddr').textContent = head.address;
-    $('#hbMeta').innerHTML = metaHTML(head);
-    $('#hbCall').href = 'tel:+' + head.phone;
-    $('#hbWa').href = waLink(waText.general(head), head);
-    $('#hbApps').innerHTML = appsHTML(head);
-    $('#hbMap').href = head.map;
-    let q = '';
-    try { q = new URL(head.map).searchParams.get('q') || ''; } catch (e) { /* keep empty */ }
-    $('#hbFrame').src = `https://maps.google.com/maps?q=${encodeURIComponent(q || 'Fakhri Sweets ' + head.address)}&z=16&output=embed`;
-
-    $('#branchList').innerHTML = F.branches.filter(b => !b.head).map(b => `<article class="bcard rv" data-b="${b.id}">
-      <header><h4>${esc(longName(b))}<small>${esc(b.country)}</small></h4><span class="since">${esc(sinceText(b))}</span></header>
+  const bcardHTML = b => `<article class="bcard" data-b="${b.id}">
+      <header><h4>${esc(longName(b))}${b.head ? '<small>Head branch</small>' : ''}</h4><span class="since">${esc(sinceText(b))}</span></header>
       <address>${esc(b.address)}</address>
-      <dl class="meta">${metaHTML(b)}</dl>
+      <p class="bc-meta"><a href="tel:+${phoneOf(b)}">${esc(fmtPhone(phoneOf(b)))}</a>${b.hours ? `<span>${esc(b.hours)}</span>` : ''}</p>
       <div class="acts">
         <a class="pill" href="tel:+${phoneOf(b)}">${ico('phone')}Call</a>
         <a class="pill" href="${waLink(waText.general(b), contact(b))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a>
-        <a class="pill" href="${esc(b.map)}" target="_blank" rel="noopener">${ico('pin')}Directions</a>
+        <a class="pill" href="${esc(b.map)}" target="_blank" rel="noopener">${ico('pin')}Map</a>
       </div>
       ${appsHTML(b)}
-    </article>`).join('');
+    </article>`;
+  function renderBranches() {
+    const countries = [...new Set(F.branches.map(b => b.country))];
+    $('#branchGroups').innerHTML = countries.map(c => {
+      const list = F.branches.filter(b => b.country === c);
+      return `<div class="bgroup rv"><h3 class="bg-h">${esc(c)}<span>${list.length} ${list.length > 1 ? 'branches' : 'branch'}</span></h3>${list.map(bcardHTML).join('')}</div>`;
+    }).join('');
 
     $('#branchPick').innerHTML = F.branches.map(b => `<button type="button" data-pick="${b.id}" aria-pressed="false">
       <span class="flag">${flag[b.country] || ''}</span>
@@ -396,41 +390,37 @@
     }
     timeline();
     parallax();
-    pinScroll();
+    slideScroll();
     ticking = false;
   }
 
-  /* Pinned rails: while the block is pinned, scrolling down slides its rail sideways.
-     Only where the rail overflows (phones, tablets) and the block fits the screen. */
-  const pins = $$('[data-pin]').map(el => ({ el, stage: $('.pin-stage', el), track: $('.rail, .gallery', el), dist: 0 }));
-  function measurePins() {
-    const room = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 0);
-    pins.forEach(p => {
-      const kids = [...p.stage.children].filter(k => k.offsetHeight);
-      const h = kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top : 0;
-      // From layout, not scrollWidth: the cards' entrance transforms would skew scrollWidth.
-      const items = p.track.children, cs = getComputedStyle(p.track);
+  /* Founder photos (phones, tablets): scrolling down slides the strip sideways while it
+     crosses the screen. Nothing is pinned, so the page gets no extra empty height. */
+  const slides = reduce ? [] : $$('[data-slide]').map(el => ({ el, dist: 0 }));
+  function measureSlides() {
+    slides.forEach(t => {
+      // From layout, not scrollWidth: the photos' entrance transforms would skew scrollWidth.
+      const items = t.el.children, cs = getComputedStyle(t.el);
       const first = items[0], last = items[items.length - 1];
-      const dist = last ? last.offsetLeft + last.offsetWidth - first.offsetLeft
-        + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) - p.track.clientWidth : 0;
-      p.dist = !reduce && dist > 2 && h < room - 32 ? dist : 0;
-      p.el.classList.toggle('pinning', p.dist > 0);
-      if (!p.dist) { p.el.style.removeProperty('--pin'); return; }
-      p.el.style.setProperty('--pin', p.dist + 'px');
-      $$('img[loading="lazy"]', p.track).forEach(i => { i.loading = 'eager'; });
+      const d = last ? last.offsetLeft + last.offsetWidth - first.offsetLeft
+        + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) - t.el.clientWidth : 0;
+      t.dist = d > 2 ? d : 0;
+      t.el.classList.toggle('sliding', t.dist > 0);
+      if (t.dist) $$('img[loading="lazy"]', t.el).forEach(i => { i.loading = 'eager'; });
     });
   }
-  function pinScroll() {
-    pins.forEach(p => {
-      if (!p.dist) return;
-      const k = Math.max(0, Math.min(1, -p.el.getBoundingClientRect().top / p.dist));
-      p.track.scrollLeft = Math.round(k * p.dist);
+  function slideScroll() {
+    const vh = innerHeight;
+    slides.forEach(t => {
+      if (!t.dist) return;
+      // 0 while the strip's top is below 85% of the screen, 1 once it reaches 20%.
+      const k = Math.max(0, Math.min(1, (vh * 0.85 - t.el.getBoundingClientRect().top) / (vh * 0.65)));
+      t.el.scrollLeft = Math.round(k * t.dist);
     });
   }
-  // Re-measure on width changes only: phones fire resize when the address bar slides,
-  // and re-pinning then would make the page jump.
-  let pinW = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== pinW) { pinW = innerWidth; measurePins(); pinScroll(); } });
+  // Re-measure on width changes only: phones fire resize when the address bar slides.
+  let slideW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== slideW) { slideW = innerWidth; measureSlides(); slideScroll(); } });
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
   function railProgress(rail, bar) {
@@ -457,6 +447,18 @@
     })(t0);
   }
 
+  /* Shimmer on each photo until it arrives, for slow connections. If it never arrives,
+     the error handler below swaps in a plain jaali panel. */
+  function shimmer(root = document) {
+    $$('.ph > img, .gph > img, .arch > img', root).forEach(img => {
+      if (img.complete && img.naturalWidth) return;
+      const box = img.parentElement;
+      box.classList.add('is-loading');
+      img.addEventListener('load', () => { box.classList.remove('is-loading'); img.classList.add('ld'); }, { once: true });
+      img.addEventListener('error', () => box.classList.remove('is-loading'), { once: true });
+    });
+  }
+
   /* ---------------- Init ---------------- */
   // Images from the Stitch design (hosted by Google). Swap for the client's own photos in stitch-images.js.
   $$('[data-stitch]').forEach(img => { if (S[img.dataset.stitch]) img.src = sz(S[img.dataset.stitch], 1200); });
@@ -466,7 +468,7 @@
     if (!img || img.tagName !== 'IMG') return;
     if (img.closest('.hero-art') && !img.dataset.fb) { img.dataset.fb = '1'; img.src = 'assets/img/h-counter.jpg'; return; }
     const box = img.closest('.ph, .arch, .gph');
-    if (box) box.classList.add('noimg');
+    if (box) box.classList.remove('is-loading'), box.classList.add('noimg');
   }, true);
 
   const today = new Date();
@@ -475,6 +477,7 @@
   renderRail();
   renderChips();
   renderGrid(false);
+  renderMore();
   renderReviews();
   renderBranches();
   applyBranch();
@@ -497,8 +500,9 @@
     ann[ai].classList.add('on');
   }, 3800);
 
+  shimmer();
   railProgress($('#sigRail'), $('#sigProg'));
-  measurePins();
+  measureSlides();
   observeAll();
   onScroll();
 
