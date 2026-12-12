@@ -123,7 +123,7 @@
 
   /* Superstar rail */
   function renderRail() {
-    $('#sigRail').innerHTML = photoFirst(F.menu.filter(p => p.sig)).map(p => cardHTML(p, 'rv-x')).join('');
+    $('#sigRail').innerHTML = photoFirst(F.menu.filter(p => p.sig)).map(p => cardHTML(p, 'rv')).join('');
     shimmer($('#sigRail'));
   }
 
@@ -201,23 +201,78 @@
     return `<div class="apps"><span>Delivery via</span>${live.map(d =>
       `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.app)}</a>`).join('')}</div>`;
   }
+  // Map thumbnail: Google's keyless embed, loaded only when its tab is open and the section is near
+  const embedSrc = b => `https://maps.google.com/maps?q=${encodeURIComponent(new URL(b.map).searchParams.get('q'))}&z=16&hl=en&output=embed`;
   const bcardHTML = b => `<article class="bcard" data-b="${b.id}">
-      <header><h4>${esc(longName(b))}${b.head ? '<small>Head branch</small>' : ''}</h4><span class="since">${esc(sinceText(b))}</span></header>
-      <address>${esc(b.address)}</address>
-      <p class="bc-meta"><a href="tel:+${phoneOf(b)}">${esc(fmtPhone(phoneOf(b)))}</a>${b.hours ? `<span>${esc(b.hours)}</span>` : ''}</p>
-      <div class="acts">
-        <a class="pill" href="tel:+${phoneOf(b)}">${ico('phone')}Call</a>
-        <a class="pill" href="${waLink(waText.general(b), contact(b))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a>
-        <a class="pill" href="${esc(b.map)}" target="_blank" rel="noopener">${ico('pin')}Map</a>
+      <div class="bc-top">
+        <div class="bc-info">
+          <h4>${esc(longName(b))}</h4>
+          <p class="btags">${b.head ? '<span class="btag">Head branch</span>' : ''}<span class="btag">${esc(sinceText(b))}</span></p>
+          <address>${esc(b.address)}</address>
+          ${b.hours ? `<p class="bc-line">${ico('clock')}<span>${esc(b.hours)}</span></p>` : ''}
+          <p class="bc-line">${ico('phone')}<a href="tel:+${phoneOf(b)}">${esc(fmtPhone(phoneOf(b)))}</a></p>
+        </div>
+        <a class="bmap" href="${esc(b.map)}" target="_blank" rel="noopener" aria-label="Open ${esc(longName(b))} branch in Google Maps">
+          <iframe data-src="${esc(embedSrc(b))}" title="Map of ${esc(longName(b))} branch" tabindex="-1" aria-hidden="true" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          ${ico('pinf', 'ico ico-fill')}
+        </a>
+      </div>
+      <div class="bacts">
+        <a class="bbtn bbtn-call" href="tel:+${phoneOf(b)}">${ico('phone')}Call</a>
+        <a class="bbtn bbtn-wa" href="${waLink(waText.general(b), contact(b))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a>
+        <a class="bbtn bbtn-dir" href="${esc(b.map)}" target="_blank" rel="noopener">${ico('pin')}<span class="xs-hide">Get </span>Directions</a>
       </div>
       ${appsHTML(b)}
     </article>`;
+  const countries = [...new Set(F.branches.map(b => b.country))];
+  const cid = c => c.toLowerCase().replace(/[^a-z]/g, '');
+  let mapsNear = false;
+  function loadMaps() {
+    if (!mapsNear) return;
+    $$('.bpanel:not([hidden]) iframe[data-src]').forEach(f => {
+      f.addEventListener('load', () => f.parentElement.classList.add('on'), { once: true });
+      f.src = f.dataset.src;
+      f.removeAttribute('data-src');
+    });
+  }
+  function showTab(country, focus) {
+    $$('.btab').forEach(t => {
+      const on = t.dataset.c === country;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    $$('.bpanel').forEach(p => { p.hidden = p.dataset.c !== country; });
+    const i = countries.indexOf(country);
+    $('#branchGroups').style.setProperty('--ti', i);
+    loadMaps();
+  }
   function renderBranches() {
-    const countries = [...new Set(F.branches.map(b => b.country))];
-    $('#branchGroups').innerHTML = countries.map(c => {
-      const list = F.branches.filter(b => b.country === c);
-      return `<div class="bgroup rv"><h3 class="bg-h">${esc(c)}<span>${list.length} ${list.length > 1 ? 'branches' : 'branch'}</span></h3>${list.map(bcardHTML).join('')}</div>`;
-    }).join('');
+    $('#branchGroups').style.setProperty('--tn', countries.length);
+    $('#branchGroups').innerHTML = `<div class="btabs rv" role="tablist" aria-label="Branches by country">${countries.map(c => {
+      const n = F.branches.filter(b => b.country === c).length;
+      return `<button type="button" class="btab" role="tab" id="bt-${cid(c)}" aria-controls="bp-${cid(c)}" data-c="${esc(c)}">${esc(c)}<span>(${n})</span></button>`;
+    }).join('')}<i class="btab-ind" aria-hidden="true"></i></div>
+    <div class="bpanels rv">${countries.map(c =>
+      `<div class="bpanel" role="tabpanel" id="bp-${cid(c)}" aria-labelledby="bt-${cid(c)}" data-c="${esc(c)}" hidden>${F.branches.filter(b => b.country === c).map(bcardHTML).join('')}</div>`).join('')}</div>`;
+    $('#branchGroups').addEventListener('click', e => {
+      const t = e.target.closest('.btab');
+      if (t) showTab(t.dataset.c);
+    });
+    $('#branchGroups').addEventListener('keydown', e => {
+      if (!e.target.matches('.btab') || !/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return;
+      e.preventDefault();
+      const i = countries.indexOf(e.target.dataset.c);
+      const n = countries.length;
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+      showTab(countries[j], true);
+    });
+    new IntersectionObserver((es, o) => {
+      if (!es.some(e => e.isIntersecting)) return;
+      mapsNear = true;
+      loadMaps();
+      o.disconnect();
+    }, { rootMargin: '600px 0px' }).observe($('#branches'));
 
     $('#branchPick').innerHTML = F.branches.map(b => `<button type="button" data-pick="${b.id}" aria-pressed="false">
       <span class="flag">${flag[b.country] || ''}</span>
@@ -247,6 +302,7 @@
     $('#dockMap').href = branch.map;
     $$('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === branch.id));
     $$('.bcard').forEach(r => r.classList.toggle('current', r.dataset.b === branch.id));
+    showTab(branch.country);
     $('#cBranch').value = branch.id;
   }
 
@@ -395,18 +451,6 @@
 
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
-  function railProgress(rail, bar) {
-    const f = () => {
-      const frac = Math.min(1, rail.clientWidth / rail.scrollWidth);
-      const max = rail.scrollWidth - rail.clientWidth;
-      const k = max > 0 ? rail.scrollLeft / max : 0;
-      bar.style.width = (frac * 100).toFixed(2) + '%';
-      bar.style.transform = `translateX(${(k * (1 / frac - 1) * 100).toFixed(2)}%)`;
-    };
-    rail.addEventListener('scroll', f, { passive: true });
-    addEventListener('resize', f);
-    f();
-  }
 
   function countUp(el) {
     const to = +el.dataset.count;
@@ -457,7 +501,6 @@
 
   $('#fIg').href = $('#fLogoIg').href = F.brand.instagram;
   $$('[data-ig]').forEach(a => { a.href = F.brand.instagram; });
-  $$('.ig-handle').forEach(el => { el.textContent = '@' + F.brand.instagram.split('/').filter(Boolean).pop(); });
   $('#fFb').href = F.brand.facebook;
   $('#yr').textContent = today.getFullYear();
 
@@ -475,7 +518,6 @@
   }, 3800);
 
   shimmer();
-  railProgress($('#sigRail'), $('#sigProg'));
   observeAll();
   onScroll();
 

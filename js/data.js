@@ -11,7 +11,7 @@
   window.FAKHRI = {
     brand: {
       name: 'Fakhri Sweets',
-      founded: 1947,
+      founded: 1945,
       instagram: 'https://www.instagram.com/fakhrisfb/',
       facebook: 'https://facebook.com/fakhrisweet',
       googleRating: null, // e.g. 4.4
@@ -20,7 +20,7 @@
 
     branches: [
       {
-        id: 'mumbai', city: 'Mumbai', area: '', country: 'India', head: true, since: '1947',
+        id: 'mumbai', city: 'Mumbai', area: '', country: 'India', head: true, since: '1945',
         address: 'SBUT, Transit B Block, 1st Floor, Shop No. 46, Mumbai 400003',
         hours: '[Opening hours]',
         phone: '919322139307', whatsapp: '919322139307',
