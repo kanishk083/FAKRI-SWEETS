@@ -42,6 +42,7 @@
   const waText = {
     general: b => `Hello Fakhri Sweets (${longName(b)}), `,
     gift: b => `Hello Fakhri Sweets (${longName(b)}), I'd like to ask about gift boxes. Could you share the box sizes and prices?\n\n${SIGN}`,
+    product: (b, item) => `Hello Fakhri Sweets (${longName(b)}), I'd like to order ${item}. Is it available today?\n\n${SIGN}`,
   };
 
   function fmtPhone(d) {
@@ -111,20 +112,23 @@
     $$('.rail, .gallery', root).forEach(observe);
   }
 
-  /* ---------------- Product cards (showcase only, no ordering) ---------------- */
+  /* ---------------- Product cards: full-bleed photo, light glass, WhatsApp order button ---------------- */
   const photoFirst = list => list.filter(p => p.img).concat(list.filter(p => !p.img));
-  function cardHTML(p, cls) {
-    const badge = p.tag ? `<span class="badge">${esc(p.tag)}</span>` : '';
-    const ph = p.img
-      ? `<div class="ph"><img src="${esc(sz(p.img, 720))}" alt="${esc(p.name)}, Fakhri Sweets" width="720" height="720" loading="lazy" decoding="async">${badge}</div>`
-      : `<div class="ph soon">${ico('star8', 'ico ico-fill')}<span>Photo coming soon</span>${badge}</div>`;
-    return `<article class="pcard ${cls}" data-id="${p.id}">${ph}<h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p></article>`;
+  const catLabel = id => F.categories.find(c => c.id === id).label;
+  function bestHTML(p, cls) {
+    const media = p.img
+      ? `<img src="${esc(sz(p.img, 900))}" alt="${esc(p.name)}, Fakhri Sweets" width="900" height="1200" loading="lazy" decoding="async">`
+      : `<span class="best-soon">${ico('star8', 'ico ico-fill')}Photo coming soon</span>`;
+    const flag = p.tag ? `<span class="flag">${esc(p.tag)}</span>` : '';
+    const top = F.bestSellers.includes(p.id) ? '<span class="red">Best seller</span>' : '';
+    const wa = esc(waLink(waText.product(branch, p.name)));
+    return `<article class="best ${cls}${p.img ? '' : ' no-ph'}" data-id="${p.id}">${media}${flag}<i class="frost"></i>` +
+      `<h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>` +
+      `<div class="best-tags">${top}<span>${esc(catLabel(p.cat))}</span></div>` +
+      `<a class="cta" href="${wa}" target="_blank" rel="noopener" data-wa="product" data-item="${esc(p.name)}">${ico('wa')}<span>Order<span class="cta-x"> on WhatsApp</span></span></a></article>`;
   }
-
-  /* Superstar rail */
   function renderRail() {
-    $('#sigRail').innerHTML = photoFirst(F.menu.filter(p => p.sig)).map(p => cardHTML(p, 'rv')).join('');
-    shimmer($('#sigRail'));
+    $('#sigRail').innerHTML = photoFirst(F.bestSellers.map(id => F.menu.find(p => p.id === id))).map(p => bestHTML(p, 'rv')).join('');
   }
 
   /* Menu grid: items with photos lead, so the first screen is all real photos */
@@ -133,10 +137,9 @@
     const grid = $('#grid');
     const list = ordered();
     const shown = cat === 'all' && !expanded ? list.slice(0, LIMIT) : list;
-    grid.innerHTML = shown.map(p => cardHTML(p, 'item ' + (animate ? 'is-in' : 'rv'))).join('');
+    grid.innerHTML = shown.map(p => bestHTML(p, 'mini item ' + (animate ? 'is-in' : 'rv'))).join('');
     if (animate) $$('.item', grid).forEach((el, i) => el.style.setProperty('--d', (Math.min(i, 10) * 0.045).toFixed(3) + 's'));
     else $$('.rv', grid).forEach(observe);
-    shimmer(grid);
     const btn = $('#showMore');
     btn.hidden = !(cat === 'all' && !expanded && list.length > LIMIT);
     btn.firstChild.textContent = `Show the full menu (${list.length}) `;
@@ -144,14 +147,9 @@
   function expandGrid() {
     expanded = true;
     const rest = ordered().slice(LIMIT);
-    $('#grid').insertAdjacentHTML('beforeend', rest.map(p => cardHTML(p, 'item is-in')).join(''));
+    $('#grid').insertAdjacentHTML('beforeend', rest.map(p => bestHTML(p, 'mini item is-in')).join(''));
     $$('#grid .item.is-in').slice(-rest.length).forEach((el, i) => el.style.setProperty('--d', (Math.min(i, 10) * 0.045).toFixed(3) + 's'));
     $('#showMore').hidden = true;
-    shimmer($('#grid'));
-  }
-  function renderMore() {
-    $('#moreList').innerHTML = (F.more || []).map(g =>
-      `<div><h4>${esc(g.label)}</h4><p>${g.items.map(esc).join(' · ')}</p></div>`).join('');
   }
   function renderChips() {
     $('#chips').insertAdjacentHTML('beforeend', F.categories.map(c =>
@@ -294,7 +292,7 @@
   function applyBranch() {
     $$('[data-branch-short]').forEach(e => { e.textContent = shortName(branch); });
     $$('[data-wa]').forEach(a => {
-      a.href = waLink(waText[a.dataset.wa](branch));
+      a.href = waLink(waText[a.dataset.wa](branch, a.dataset.item));
       a.target = '_blank';
       a.rel = 'noopener';
     });
@@ -493,7 +491,6 @@
   renderRail();
   renderChips();
   renderGrid(false);
-  renderMore();
   renderReviews();
   renderBranches();
   applyBranch();

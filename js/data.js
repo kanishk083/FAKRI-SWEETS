@@ -74,25 +74,29 @@
 
     /* The client's list (Dec 2026). sig: shows in "The Sweets Collection".
        Photo matches still to be confirmed by the client: Bundi Laddu, Pista Pak, Kesar Peda, Aflatoon. */
+    /* "Our most selling products", in the client's order (items with photos still show first) */
+    bestSellers: ['malai-mango', 'dryfruit-barfi', 'kaju-katli', 'gulab-jamun', 'ras-malai', 'malai-khaja',
+      'mumbai-mix', 'dubai-mix', 'khari-puri', 'khari', 'varkhi', 'oats-cookie'],
+
     menu: [
-      { id: 'malai-mango', name: 'Malai Mango', cat: 'sweets', sig: true, tag: 'Seasonal', img: 'assets/img/m-mango-malai.jpg', desc: 'Malai and ripe mango, back every mango season.' },
-      { id: 'malai-blackcurrant', name: 'Malai Blackcurrant', cat: 'sweets', sig: true, img: 'assets/img/m-malai-blackcurrant.jpg', desc: 'Malai with a tart blackcurrant swirl.' },
+      { id: 'malai-mango', name: 'Malai Mango', cat: 'sweets', tag: 'Seasonal', img: 'assets/img/m-mango-malai.jpg', desc: 'Malai and ripe mango, back every mango season.' },
+      { id: 'malai-blackcurrant', name: 'Malai Blackcurrant', cat: 'sweets', img: 'assets/img/m-malai-blackcurrant.jpg', desc: 'Malai with a tart blackcurrant swirl.' },
       { id: 'malai-shahi-pista', name: 'Malai Shahi Pista', cat: 'sweets', img: '', desc: 'Rich malai finished with pistachio.' },
-      { id: 'dryfruit-barfi', name: 'Dry Fruit Barfi', cat: 'sweets', sig: true, img: 'assets/img/m-dryfruit-bars.jpg', desc: 'Barfi packed with dry fruits and nuts.' },
+      { id: 'dryfruit-barfi', name: 'Dry Fruit Barfi', cat: 'sweets', img: 'assets/img/m-dryfruit-bars.jpg', desc: 'Barfi packed with dry fruits and nuts.' },
       { id: 'walnut-barfi', name: 'Walnut Barfi', cat: 'sweets', img: '', desc: 'Barfi made with walnuts.' },
       { id: 'roasted-kaju-pak', name: 'Roasted Kaju Pak', cat: 'sweets', img: '', desc: 'Roasted cashews set into a rich pak.' },
-      { id: 'kaju-katli', name: 'Kaju Katli', cat: 'sweets', sig: true, img: 'assets/img/m-kaju-katli.jpg', desc: 'Cashew diamonds finished with silver varq.' },
+      { id: 'kaju-katli', name: 'Kaju Katli', cat: 'sweets', img: 'assets/img/m-kaju-katli.jpg', desc: 'Cashew diamonds finished with silver varq.' },
       { id: 'kesar-kaju-katli', name: 'Kesar Kaju Katli', cat: 'sweets', img: 'assets/img/m-kesar-kaju-katli.jpg', desc: 'Kaju katli with saffron.' },
-      { id: 'gulab-jamun', name: 'Gulab Jamun', cat: 'sweets', sig: true, img: 'assets/img/m-gulab-jamun.jpg', desc: 'Soft khoya dumplings in cardamom syrup.' },
+      { id: 'gulab-jamun', name: 'Gulab Jamun', cat: 'sweets', img: 'assets/img/m-gulab-jamun.jpg', desc: 'Soft khoya dumplings in cardamom syrup.' },
       { id: 'bundi-laddu', name: 'Bundi Laddu', cat: 'sweets', img: 'assets/img/m-bundi-laddu.jpg', desc: 'Bundi pearls pressed into laddus.' },
       { id: 'rasgulla', name: 'Rasgulla', cat: 'sweets', img: 'assets/img/m-rasgulla.jpg', desc: 'Spongy chhena balls in light syrup.' },
-      { id: 'ras-malai', name: 'Ras Malai', cat: 'sweets', sig: true, img: '', desc: 'Soft chhena discs soaked in sweetened milk.' },
+      { id: 'ras-malai', name: 'Ras Malai', cat: 'sweets', img: '', desc: 'Soft chhena discs soaked in sweetened milk.' },
       { id: 'aflatoon', name: 'Aflatoon', cat: 'sweets', img: 'assets/img/m-aflatoon.jpg', desc: 'The old Mumbai favourite, rich with ghee and nuts.' },
       { id: 'pista-pak', name: 'Pista Pak', cat: 'sweets', img: 'assets/img/m-pista-pak.jpg', desc: 'A rich pak made with pistachios.' },
       { id: 'badam-pak', name: 'Badam Pak', cat: 'sweets', img: '', desc: 'A rich pak made with almonds.' },
       { id: 'kesar-peda', name: 'Kesar Peda', cat: 'sweets', img: 'assets/img/m-kesar-peda.jpg', desc: 'Milk peda with saffron.' },
       { id: 'dryfruit-roll', name: 'Dry Fruit Roll', cat: 'sweets', img: '', desc: 'Chopped dry fruits, rolled and sliced.' },
-      { id: 'malai-khaja', name: 'Malai Khaja', cat: 'sweets', sig: true, tag: 'Signature', img: '', desc: 'Our most loved speciality: crisp layers filled with malai.' },
+      { id: 'malai-khaja', name: 'Malai Khaja', cat: 'sweets', tag: 'Signature', img: '', desc: 'Our most loved speciality: crisp layers filled with malai.' },
 
       { id: 'mumbai-mix', name: 'Mumbai Mix', cat: 'farsan', img: '', desc: 'Our Mumbai special mix chevda.' },
       { id: 'dubai-mix', name: 'Dubai Mix', cat: 'farsan', img: '', desc: 'Our Dubai-style namkeen mix.' },

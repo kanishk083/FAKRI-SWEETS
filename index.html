@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Google+Sans:wght@500&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Google+Sans:wght@500&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=22">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Bakery","name":"Fakhri Sweets","foundingDate":"1945","servesCuisine":"Indian sweets","telephone":"+91 93221 39307",
@@ -136,11 +136,10 @@
   <div class="wrap legacy-in">
     <figure class="legacy-art rv">
       <div class="arch"><img src="assets/img/h-founder-portrait.jpg" alt="Mansoorali Mithaiwala, founder of Fakhri Sweets, at his shop counter in Mumbai" width="772" height="1214" loading="lazy" decoding="async"></div>
-      <figcaption>Mansoorali Mithaiwala at his counter in Mumbai</figcaption>
+      <figcaption><b>Mansoorali Mithaiwala</b>At his counter in Mumbai</figcaption>
       <svg class="arch-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3.5 97V35.5C3.5 21.5 24 11.5 43 7.2Q50 4.6 57 7.2C76 11.5 96.5 21.5 96.5 35.5V97Z"/></svg>
     </figure>
     <div class="legacy-copy">
-      <p class="eyebrow rv"><svg class="star ico-fill"><use href="#i-star8"/></svg>Our legacy</p>
       <h2 class="legacy-title rv">A Sweet Legacy, <em>Handcrafted Since 1945.</em></h2>
       <span class="sec-ar ar" lang="ar">إرثنا</span>
       <div class="orn"><i></i></div>
@@ -155,7 +154,6 @@
           <li><a href="#branches">Indore</a></li>
           <li><a href="#branches">Sharjah</a></li>
         </ul>
-        <a class="btn btn-ghost" href="#story">Read our full story<svg class="ico"><use href="#i-down"/></svg></a>
       </div>
     </div>
   </div>
@@ -165,8 +163,7 @@
 <section class="sec" id="story">
   <div class="wrap">
     <div class="panel jaali">
-      <header class="sec-head rv">
-        <p class="eyebrow">The Chronicle</p>
+      <header class="sec-head center rv">
         <h2 class="h2">Our Fakhri Sweets <em>story</em></h2>
         <span class="sec-ar ar" lang="ar">قصتنا</span>
         <div class="orn"><i></i></div>
@@ -220,7 +217,6 @@
 <section class="sec" id="family" style="padding-top:8px">
   <div class="wrap">
     <header class="sec-head center rv">
-      <p class="eyebrow">The Mithaiwala family</p>
       <h2 class="h2">Three <em>generations</em></h2>
       <span class="sec-ar ar" lang="ar">ثلاثة أجيال</span>
       <div class="orn"><i></i></div>
@@ -236,7 +232,7 @@
         </div>
       </li>
       <li class="gcard rv">
-        <div class="gph"><img src="assets/img/h-moiz-factory.jpg" alt="Moiz Mithaiwala at work in the Fakhri factory" width="600" height="1048" loading="lazy" decoding="async"></div>
+        <div class="gph empty"><svg class="ico"><use href="#i-camera"/></svg>New photo coming soon</div>
         <div class="gbody">
           <span class="gnum">Second generation</span>
           <h3>Moiz Mithaiwala</h3>
@@ -266,11 +262,10 @@
 <section class="sec" id="collection" style="padding-top:24px">
   <div class="wrap">
     <header class="sec-head rv">
-      <p class="eyebrow"><svg class="star ico-fill"><use href="#i-star8"/></svg>Our best sellers</p>
-      <h2 class="h2">Most selling <em>products</em></h2>
+      <h2 class="h2">Our most selling <em>products</em></h2>
       <span class="sec-ar ar" lang="ar">الأكثر مبيعاً</span>
     </header>
-    <div class="grid sig-grid" id="sigRail"></div>
+    <div class="best-grid" id="sigRail"></div>
   </div>
 </section>
 
@@ -278,7 +273,6 @@
 <section class="sec" id="menu" style="padding-top:24px">
   <div class="wrap">
     <header class="sec-head rv">
-      <p class="eyebrow">Sweets · Farsan · Bakery</p>
       <h2 class="h2">Our full <em>menu</em></h2>
       <span class="sec-ar ar" lang="ar">قائمتنا</span>
       <p class="lede">Our best-loved sweets, farsan and bakery. Ask your nearest branch what's available today.</p>
@@ -288,10 +282,6 @@
     </div>
     <div class="grid" id="grid"></div>
     <button class="btn btn-ghost show-more" id="showMore" hidden>Show the full menu<svg class="ico"><use href="#i-down"/></svg></button>
-    <details class="more rv">
-      <summary>Everything else we make<span class="pm"></span></summary>
-      <div class="more-in" id="moreList"></div>
-    </details>
   </div>
 </section>
 
@@ -300,7 +290,6 @@
   <div class="wrap">
     <div class="panel gift-panel" style="background:var(--blush-2)">
       <header class="sec-head rv">
-        <p class="eyebrow"><svg class="ico" style="width:14px;height:14px"><use href="#i-gift"/></svg>Gift boxes</p>
         <h2 class="h2">Sweets, boxed for <em>giving</em></h2>
         <span class="sec-ar ar" lang="ar">علب الهدايا</span>
         <p class="lede">Our sweets, packed in gift boxes for Eid, weddings, Diwali and every celebration. Message your nearest branch for box sizes and prices.</p>
@@ -320,7 +309,6 @@
   <div class="wrap">
     <div class="corp">
       <div class="rv">
-        <p class="eyebrow">Corporate &amp; bulk gifting</p>
         <h2 class="h2">Curated gifts for <em>every occasion</em></h2>
         <span class="sec-ar ar" lang="ar" style="color:var(--yellow-soft)">هدايا الشركات</span>
         <ul class="ticks">
@@ -351,7 +339,6 @@
 <section class="sec" id="promise" style="padding-top:8px">
   <div class="wrap">
     <header class="sec-head center rv">
-      <p class="eyebrow">Our values</p>
       <h2 class="h2">The Fakhri <em>Promise</em></h2>
       <span class="sec-ar ar" lang="ar">وعد فخري</span>
       <div class="orn"><i></i></div>
@@ -370,7 +357,6 @@
   <div class="wrap">
     <header class="sec-head row rv">
       <div>
-        <p class="eyebrow">Guest words</p>
         <h2 class="h2">Loved since <em>1945</em></h2>
         <span class="sec-ar ar" lang="ar">آراء ضيوفنا</span>
       </div>
@@ -385,17 +371,16 @@
   <div class="wrap">
     <header class="sec-head row rv">
       <div>
-        <p class="eyebrow"><svg class="ico" style="width:14px;height:14px"><use href="#i-insta"/></svg>On Instagram</p>
         <h2 class="h2">Fresh from our <em>kitchen</em></h2>
         <span class="sec-ar ar" lang="ar">تابعونا</span>
       </div>
       <a class="btn btn-ghost" href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><svg class="ico"><use href="#i-insta"/></svg>Follow on Instagram</a>
     </header>
     <ul class="ig-grid" data-stagger>
-      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-mango-malai.jpg" alt="Instagram post: The truth behind Mango Malai. Crafted fresh, no preservatives." width="640" height="730" loading="lazy" decoding="async"></a></li>
-      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-gajar-halwa.jpg" alt="Instagram post: Gajar ka halwa with saffron in a brass bowl" width="640" height="730" loading="lazy" decoding="async"></a></li>
-      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-silver-elegance.jpg" alt="Instagram post: Silver elegance, kaju katli finished with silver varq" width="640" height="731" loading="lazy" decoding="async"></a></li>
-      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-anjeer-barfi.jpg" alt="Instagram post: Anjeer barfi in a Fakhri gift box" width="640" height="730" loading="lazy" decoding="async"></a></li>
+      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-mango-malai-sq.jpg" alt="Instagram post: The truth behind Mango Malai. Crafted fresh, no preservatives." width="480" height="480" loading="lazy" decoding="async"><span class="ig-cap">Mango Malai</span></a></li>
+      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-gajar-halwa-sq.jpg" alt="Instagram post: Gajar ka halwa with saffron in a brass bowl" width="480" height="480" loading="lazy" decoding="async"><span class="ig-cap">Gajar ka Halwa</span></a></li>
+      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-silver-elegance-sq.jpg" alt="Instagram post: Silver elegance, kaju katli finished with silver varq" width="480" height="480" loading="lazy" decoding="async"><span class="ig-cap">Silver Elegance</span></a></li>
+      <li class="rv"><a href="https://www.instagram.com/fakhrisfb/" data-ig target="_blank" rel="noopener"><img src="assets/img/ig-anjeer-barfi-sq.jpg" alt="Instagram post: Anjeer barfi in a Fakhri gift box" width="480" height="480" loading="lazy" decoding="async"><span class="ig-cap">Anjeer Barfi</span></a></li>
     </ul>
   </div>
 </section>
@@ -404,7 +389,6 @@
 <section class="sec branches" id="branches" style="padding-top:8px">
   <div class="wrap">
     <header class="sec-head rv">
-      <p class="eyebrow"><svg class="ico" style="width:15px;height:15px"><use href="#i-store"/></svg>Visit us</p>
       <h2 class="h2">Our <em>branches</em></h2>
       <span class="sec-ar ar" lang="ar">فروعنا</span>
       <p class="lede">Six branches in India, the UAE and Kuwait.</p>
@@ -417,7 +401,6 @@
 <section class="sec" id="faq" style="padding-top:8px">
   <div class="wrap faq-in">
     <header class="sec-head rv">
-      <p class="eyebrow">Good to know</p>
       <h2 class="h2">Questions, <em>answered</em></h2>
       <span class="sec-ar ar" lang="ar">الأسئلة الشائعة</span>
       <p class="lede">Still unsure? Message your branch and a real person will reply.</p>
@@ -508,7 +491,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"><svg class="ico"><use href="#i-check"/></svg><span id="toastTxt"></span></div>
 
 <script src="js/stitch-images.js?v=1"></script>
-<script src="js/data.js?v=9"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>
