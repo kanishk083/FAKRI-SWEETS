@@ -35,6 +35,7 @@
   const contact = (b = branch) => (b.whatsapp ? b : head);
   const phoneOf = (b = branch) => b.phone || head.phone;
   const shortName = b => (b.city === 'Dubai' && b.area ? b.area : b.city);
+  const place = b => (b.head ? 'head office' : 'branch');
   const longName = b => (b.area ? `${b.area}, ${b.city}` : b.city);
   // Google-hosted Stitch images accept a size suffix; ask for the size each slot needs.
   const sz = (u, w) => (u && /googleusercontent\.com/.test(u) && !/=[ws]\d+$/.test(u) ? `${u}=w${w}` : u);
@@ -205,13 +206,13 @@
       <div class="bc-top">
         <div class="bc-info">
           <h4>${esc(longName(b))}</h4>
-          <p class="btags">${b.head ? '<span class="btag">Head branch</span>' : ''}<span class="btag">${esc(sinceText(b))}</span></p>
+          <p class="btags">${b.head ? '<span class="btag">Head office</span>' : ''}<span class="btag">${esc(sinceText(b))}</span></p>
           <address>${esc(b.address)}</address>
           ${b.hours ? `<p class="bc-line">${ico('clock')}<span>${esc(b.hours)}</span></p>` : ''}
-          <p class="bc-line">${ico('phone')}<a href="tel:+${phoneOf(b)}">${esc(fmtPhone(phoneOf(b)))}</a></p>
+          <p class="bc-line">${ico('phone')}<span class="bc-tels">${[phoneOf(b), b.phone2].filter(Boolean).map(n => `<a href="tel:+${n}">${esc(fmtPhone(n))}</a>`).join('')}</span></p>
         </div>
-        <a class="bmap" href="${esc(b.map)}" target="_blank" rel="noopener" aria-label="Open ${esc(longName(b))} branch in Google Maps">
-          <iframe data-src="${esc(embedSrc(b))}" title="Map of ${esc(longName(b))} branch" tabindex="-1" aria-hidden="true" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <a class="bmap" href="${esc(b.map)}" target="_blank" rel="noopener" aria-label="Open ${esc(longName(b))} ${place(b)} in Google Maps">
+          <iframe data-src="${esc(embedSrc(b))}" title="Map of ${esc(longName(b))} ${place(b)}" tabindex="-1" aria-hidden="true" referrerpolicy="no-referrer-when-downgrade"></iframe>
           ${ico('pinf', 'ico ico-fill')}
         </a>
       </div>
@@ -222,12 +223,13 @@
       </div>
       ${appsHTML(b)}
     </article>`;
-  const countries = [...new Set(F.branches.map(b => b.country))];
+  const outlets = F.branches.filter(b => !b.head); // the head office has its own card
+  const countries = [...new Set(outlets.map(b => b.country))];
   const cid = c => c.toLowerCase().replace(/[^a-z]/g, '');
   let mapsNear = false;
   function loadMaps() {
     if (!mapsNear) return;
-    $$('.bpanel:not([hidden]) iframe[data-src]').forEach(f => {
+    $$('#hqCard iframe[data-src], .bpanel:not([hidden]) iframe[data-src]').forEach(f => {
       f.addEventListener('load', () => f.parentElement.classList.add('on'), { once: true });
       f.src = f.dataset.src;
       f.removeAttribute('data-src');
@@ -246,13 +248,14 @@
     loadMaps();
   }
   function renderBranches() {
+    $('#hqCard').innerHTML = bcardHTML(head);
     $('#branchGroups').style.setProperty('--tn', countries.length);
     $('#branchGroups').innerHTML = `<div class="btabs rv" role="tablist" aria-label="Branches by country">${countries.map(c => {
-      const n = F.branches.filter(b => b.country === c).length;
+      const n = outlets.filter(b => b.country === c).length;
       return `<button type="button" class="btab" role="tab" id="bt-${cid(c)}" aria-controls="bp-${cid(c)}" data-c="${esc(c)}">${esc(c)}<span>(${n})</span></button>`;
     }).join('')}<i class="btab-ind" aria-hidden="true"></i></div>
     <div class="bpanels rv">${countries.map(c =>
-      `<div class="bpanel" role="tabpanel" id="bp-${cid(c)}" aria-labelledby="bt-${cid(c)}" data-c="${esc(c)}" hidden>${F.branches.filter(b => b.country === c).map(bcardHTML).join('')}</div>`).join('')}</div>`;
+      `<div class="bpanel" role="tabpanel" id="bp-${cid(c)}" aria-labelledby="bt-${cid(c)}" data-c="${esc(c)}" hidden>${outlets.filter(b => b.country === c).map(bcardHTML).join('')}</div>`).join('')}</div>`;
     $('#branchGroups').addEventListener('click', e => {
       const t = e.target.closest('.btab');
       if (t) showTab(t.dataset.c);
@@ -274,20 +277,21 @@
 
     $('#branchPick').innerHTML = F.branches.map(b => `<button type="button" data-pick="${b.id}" aria-pressed="false">
       <span class="flag">${flag[b.country] || ''}</span>
-      <span><b>${esc(longName(b))}</b><span>${b.head ? 'Head branch · ' : ''}${esc(b.country)}</span></span>
+      <span><b>${esc(longName(b))}</b><span>${b.head ? 'Head office · ' : ''}${esc(b.country)}</span></span>
       <span class="tick">${ico('check')}</span>
     </button>`).join('');
 
-    $('#cBranch').innerHTML = F.branches.map(b => `<option value="${b.id}">${esc(longName(b))}</option>`).join('');
-    $('#footBranches').innerHTML = F.branches.map(b =>
-      `<li><a href="${esc(b.map)}" target="_blank" rel="noopener">${esc(longName(b))}${b.head ? ' (head)' : ''}</a></li>`).join('');
+    $('#cBranch').innerHTML = F.branches.map(b => `<option value="${b.id}">${esc(longName(b))}${b.head ? ' (head office)' : ''}</option>`).join('');
+    const footLi = b => `<li><a href="${esc(b.map)}" target="_blank" rel="noopener">${esc(longName(b))}</a></li>`;
+    $('#footHq').innerHTML = footLi(head);
+    $('#footBranches').innerHTML = outlets.map(footLi).join('');
   }
 
   function setBranch(id) {
     branch = F.branches.find(b => b.id === id) || head;
     store.set('fs-branch', branch.id);
     applyBranch();
-    toast(`Nearest branch: ${longName(branch)}`);
+    toast(`${branch.head ? 'Head office' : 'Nearest branch'}: ${longName(branch)}`);
   }
   function applyBranch() {
     $$('[data-branch-short]').forEach(e => { e.textContent = shortName(branch); });

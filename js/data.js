@@ -1,8 +1,8 @@
 /* ------------------------------------------------------------------
    FAKHRI SWEETS: SITE DATA
    This is the one file to edit for branches and the menu.
-   - whatsapp / phone: digits only, with country code (e.g. 919322139307).
-     Leave '' and that branch's call / WhatsApp buttons fall back to the head branch.
+   - whatsapp / phone: digits only, with country code (e.g. 919892739441).
+     Leave '' and that branch's call / WhatsApp buttons fall back to the head office.
    - since: the year a branch opened. Leave '' and the card shows a placeholder.
    - delivery: paste each app's link for that branch. Buttons stay hidden until a link is set.
    - menu img: leave '' and the card shows "Photo coming soon".
@@ -11,7 +11,7 @@
   window.FAKHRI = {
     brand: {
       name: 'Fakhri Sweets',
-      founded: 1945,
+      founded: 1947,
       instagram: 'https://www.instagram.com/fakhrisfb/',
       facebook: 'https://facebook.com/fakhrisweet',
       googleRating: null, // e.g. 4.4
@@ -20,10 +20,10 @@
 
     branches: [
       {
-        id: 'mumbai', city: 'Mumbai', area: '', country: 'India', head: true, since: '1945',
+        id: 'mumbai', city: 'Mumbai', area: '', country: 'India', head: true, since: '1947',
         address: 'SBUT, Transit B Block, 1st Floor, Shop No. 46, Mumbai 400003',
         hours: '[Opening hours]',
-        phone: '919322139307', whatsapp: '919322139307',
+        phone: '919892739441', phone2: '919322139307', whatsapp: '919892739441',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+SBUT+Mumbai+400003',
         delivery: [{ app: 'Zomato', url: '' }, { app: 'Swiggy', url: '' }],
       },
@@ -39,14 +39,14 @@
         address: 'Shop No. 8, Ayal Nasser Road, Deira, P.O. Box 45697, Dubai, U.A.E.',
         hours: '[Opening hours]', phone: '97142712830', whatsapp: '971567953132',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Ayal+Nasser+Road+Deira+Dubai',
-        delivery: [{ app: 'Talabat', url: '' }, { app: 'Deliveroo', url: '' }, { app: 'Careem', url: '' }, { app: 'Noon Food', url: '' }],
+        delivery: [{ app: 'Keeta', url: '' }, { app: 'Talabat', url: '' }],
       },
       {
         id: 'qusais', city: 'Dubai', area: 'Qusais', country: 'UAE', since: '2008',
         address: 'Shop No. 3, Al Qusais, Al Nahda 2, P.O. Box 45697, Dubai, U.A.E.',
         hours: '[Opening hours]', phone: '97142521911', whatsapp: '971567953132',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Al+Nahda+2+Al+Qusais+Dubai',
-        delivery: [{ app: 'Talabat', url: '' }, { app: 'Deliveroo', url: '' }, { app: 'Careem', url: '' }, { app: 'Noon Food', url: '' }],
+        delivery: [{ app: 'Keeta', url: '' }, { app: 'Talabat', url: '' }],
       },
       {
         // WhatsApp: client gave one UAE mobile (the Dubai one); confirm Sharjah uses it too.
@@ -54,14 +54,14 @@
         address: 'Shop No. 2, Al Shuwaiheen Area, Rolla, P.O. Box 20081, Sharjah, U.A.E.',
         hours: '[Opening hours]', phone: '97165507989', whatsapp: '971567953132',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Rolla+Sharjah',
-        delivery: [{ app: 'Talabat', url: '' }, { app: 'Deliveroo', url: '' }, { app: 'Careem', url: '' }, { app: 'Noon Food', url: '' }],
+        delivery: [{ app: 'Keeta', url: '' }, { app: 'Talabat', url: '' }],
       },
       {
         id: 'kuwait', city: 'Kuwait', area: 'Salmiyah', country: 'Kuwait', since: '2005',
         address: 'Building No. 11, Sakif Street, Kitaa 10, Sarah Yusuf Al-Badar, Salmiyah, Kuwait',
         hours: '[Opening hours]', phone: '96525617251', whatsapp: '96594945073',
         map: 'https://maps.google.com/?q=Fakhri+Sweets+Salmiyah+Kuwait',
-        delivery: [{ app: 'Talabat', url: '' }, { app: 'Deliveroo', url: '' }],
+        delivery: [{ app: 'Keeta', url: '' }],
       },
     ],
 
@@ -72,14 +72,13 @@
       { id: 'bakery', label: 'Bakery' },
     ],
 
-    /* The client's list (Dec 2026). sig: shows in "The Sweets Collection".
-       Photo matches still to be confirmed by the client: Bundi Laddu, Pista Pak, Kesar Peda, Aflatoon. */
+    /* The client's list (Dec 2026). sig: shows in "The Sweets Collection". */
     /* "Our most selling products", in the client's order (items with photos still show first) */
     bestSellers: ['malai-mango', 'dryfruit-barfi', 'kaju-katli', 'gulab-jamun', 'ras-malai', 'malai-khaja',
       'mumbai-mix', 'dubai-mix', 'khari-puri', 'khari', 'varkhi', 'oats-cookie'],
 
     menu: [
-      { id: 'malai-mango', name: 'Malai Mango', cat: 'sweets', tag: 'Seasonal', img: 'assets/img/m-mango-malai.jpg', desc: 'Malai and ripe mango, back every mango season.' },
+      { id: 'malai-mango', name: 'Malai Mango', cat: 'sweets', tag: 'Signature', img: 'assets/img/m-mango-malai.jpg', desc: 'Our signature malai, made with ripe mango.' },
       { id: 'malai-blackcurrant', name: 'Malai Blackcurrant', cat: 'sweets', img: 'assets/img/m-malai-blackcurrant.jpg', desc: 'Malai with a tart blackcurrant swirl.' },
       { id: 'malai-shahi-pista', name: 'Malai Shahi Pista', cat: 'sweets', img: 'assets/img/m-malai-shahi-pista.jpg', desc: 'Rich malai finished with pistachio.' },
       { id: 'dryfruit-barfi', name: 'Dry Fruit Barfi', cat: 'sweets', img: 'assets/img/m-dryfruit-bars.jpg', desc: 'Barfi packed with dry fruits and nuts.' },
@@ -88,13 +87,13 @@
       { id: 'kaju-katli', name: 'Kaju Katli', cat: 'sweets', img: 'assets/img/m-kaju-katli.jpg', desc: 'Cashew diamonds finished with silver varq.' },
       { id: 'kesar-kaju-katli', name: 'Kesar Kaju Katli', cat: 'sweets', img: 'assets/img/m-kesar-kaju-katli.jpg', desc: 'Kaju katli with saffron.' },
       { id: 'gulab-jamun', name: 'Gulab Jamun', cat: 'sweets', img: 'assets/img/m-gulab-jamun.jpg', desc: 'Soft khoya dumplings in cardamom syrup.' },
-      { id: 'bundi-laddu', name: 'Bundi Laddu', cat: 'sweets', img: 'assets/img/m-bundi-laddu.jpg', desc: 'Bundi pearls pressed into laddus.' },
-      { id: 'rasgulla', name: 'Rasgulla', cat: 'sweets', img: 'assets/img/m-rasgulla.jpg', desc: 'Spongy chhena balls in light syrup.' },
+      { id: 'bundi-laddu', name: 'Bundi Laddu', cat: 'sweets', img: 'assets/img/m-bundi-laddu-nuts.jpg', desc: 'Bundi pearls pressed into laddus.' },
+      { id: 'rasgulla', name: 'Rasgulla', cat: 'sweets', img: 'assets/img/m-rasgulla-bowl.jpg', desc: 'Spongy chhena balls in light syrup.' },
       { id: 'ras-malai', name: 'Ras Malai', cat: 'sweets', img: '', desc: 'Soft chhena discs soaked in sweetened milk.' },
       { id: 'aflatoon', name: 'Aflatoon', cat: 'sweets', img: 'assets/img/m-aflatoon-pieces.jpg', desc: 'The old Mumbai favourite, rich with ghee and nuts.' },
-      { id: 'pista-pak', name: 'Pista Pak', cat: 'sweets', img: 'assets/img/m-pista-pak.jpg', desc: 'A rich pak made with pistachios.' },
+      { id: 'pista-pak', name: 'Pista Pak', cat: 'sweets', img: '', desc: 'A rich pak made with pistachios.' },
       { id: 'badam-pak', name: 'Badam Pak', cat: 'sweets', img: '', desc: 'A rich pak made with almonds.' },
-      { id: 'kesar-peda', name: 'Kesar Peda', cat: 'sweets', img: 'assets/img/m-kesar-peda.jpg', desc: 'Milk peda with saffron.' },
+      { id: 'kesar-peda', name: 'Kesar Peda', cat: 'sweets', img: '', desc: 'Milk peda with saffron.' },
       { id: 'dryfruit-roll', name: 'Dry Fruit Roll', cat: 'sweets', img: 'assets/img/m-dryfruit-roll.jpg', desc: 'Chopped dry fruits, rolled and sliced.' },
       { id: 'malai-khaja', name: 'Malai Khaja', cat: 'sweets', tag: 'Signature', img: 'assets/img/m-malai-khaja.jpg', desc: 'Our most loved speciality: crisp layers filled with malai.' },
 
